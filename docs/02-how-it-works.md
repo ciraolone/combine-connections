@@ -5,7 +5,7 @@
 ## The big picture
 
 ```
-browser and apps ──► local proxy on the computer ──► 8 encrypted links per line ──► VPS ──► real website
+browser and apps ──► local proxy on the computer ──► 16 encrypted links per line ──► VPS ──► real website
                      (127.0.0.1:1080)                 (each link bound to the           (reassembles and
                                                         adapter of its line)              opens the connection)
 ```
@@ -16,7 +16,7 @@ A single program acts as **client** on the computer and as **server** on the VPS
 
 - It opens a **local proxy** on 127.0.0.1:1080 that speaks both **SOCKS5** and **HTTP** (CONNECT for https, plain requests for http), telling them apart by the first byte (5 = SOCKS5).
 - On the same address it serves a **PAC file** (`/proxy.pac`) saying: local and private addresses and the sites in the "direct" list go `DIRECT`, everything else `PROXY 127.0.0.1:1080; DIRECT`. The system proxy is set to this PAC, not to a fixed proxy: if the program stops, the PAC does not answer and the system goes direct on its own.
-- For each line it opens **8 TCP links** to the VPS, each bound to the line's adapter (see the operating system page). With 4 links per line, on 5G lines the tunnel performed much worse than the direct line.
+- For each line it opens **16 TCP links** to the VPS, each bound to the line's adapter (see the operating system page). With 4 links per line, on 5G lines the tunnel performed much worse than the direct line; with 8 it was uneven (between 270 and 435 Mbit/s on speedtest.net with two lines); with 16 it went above 600.
 - Small send buffer on each link, **128 KB**; large receive buffer, 8 MB.
 
 ## The links

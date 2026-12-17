@@ -4,7 +4,7 @@
 
 ## Settings
 
-A JSON file next to the program with: VPS address and port, key, certificate fingerprint, the list of lines by **adapter name** (for example `["Ethernet", "Wi-Fi"]`), links per line (8), local proxy address (127.0.0.1:1080), whether to turn on the system proxy, the list of direct sites.
+A JSON file next to the program with: VPS address and port, key, certificate fingerprint, the list of lines by **adapter name** (for example `["Ethernet", "Wi-Fi"]`), links per line (16), local proxy address (127.0.0.1:1080), whether to turn on the system proxy, the list of direct sites.
 
 Each line's adapter is looked up **at every new link**: this way an adapter that is unplugged and plugged back in, or that gets a new address, is found again on its own.
 

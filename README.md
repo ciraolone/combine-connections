@@ -4,7 +4,7 @@
 
 > **Before you start.** This project is educational. Your AI assistant will change network settings on your computer and set up a server: ask it to explain every step, and only go on once you have understood everything it is doing. Every change can be undone, but you remain responsible for what you install on your computer. The project comes from one person's experiments on a single computer: your AI will have to adapt it to your computer and your connections, and your results may differ from the ones in the video.
 
-The project is explained step by step in [this video](LINK_VIDEO) (in Italian).
+The project is explained step by step in [this video](https://youtu.be/XH8uLKCbWbk) (in Italian).
 
 It adds up two or more internet connections on the same computer (for example your home Wi-Fi and your phone's hotspot, or two home lines) to download and upload faster, even a single file. It is the same idea as Speedify, but your AI builds it, on your computer and on a server of yours.
 
@@ -14,7 +14,7 @@ This repository contains no code: it contains the instructions and documentation
 
 - A Windows, macOS or Linux computer. So far it has been tested only on Windows 11: on macOS and Linux your AI will have to verify every step.
 - At least two **separate** internet connections: two links to the same router do not add up.
-- A Linux VPS, that is a small rented server acting as the other end: any provider works. Hostinger sponsors the video: if you choose Hostinger, [this link](https://www.hostg.xyz/SHKWa) and the code **CIRAOLO** give you a 10% discount, and using the affiliate link supports my free educational work.
+- A Linux VPS, that is a small rented server acting as the other end: any provider works. Hostinger sponsors the video: if you choose Hostinger, [this link](https://www.hostg.xyz/SHKX1) and the code **CIRAOLO** give you a 10% discount, and using the affiliate link supports my free educational work.
 - An AI assistant that can run commands on your computer, for example Claude Code.
 
 ## How to use it

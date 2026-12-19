@@ -1,0 +1,43 @@
+name: Segnalazione problema di rete o compatibilità
+description: Segnala un comportamento anomalo con un operatore, con 3+ linee o con il tuo sistema operativo
+labels: ["problema", "da-verificare"]
+body:
+  - type: dropdown
+    id: sistema_operativo
+    attributes:
+      label: Sistema operativo
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux (Ubuntu / Debian / Fedora / Arch)
+        - macOS
+    validations:
+      required: true
+  - type: input
+    id: connessioni
+    attributes:
+      label: Connessioni unite (numero, tipo di collegamento e operatori)
+      placeholder: "Esempio: 3 linee - 2 router 5G via cavo Ethernet + 1 smartphone in tethering USB"
+    validations:
+      required: true
+  - type: input
+    id: vps
+    attributes:
+      label: Città del datacenter VPS e ping a riposo
+      placeholder: "Esempio: Milano, 20 ms"
+    validations:
+      required: true
+  - type: textarea
+    id: misure
+    attributes:
+      label: Velocità singole, velocità combinata e ping sotto carico
+      description: Incolla i numeri prima e dopo oscurando l'IP pubblico della tua VPS.
+    validations:
+      required: true
+  - type: textarea
+    id: dettagli
+    attributes:
+      label: Cosa è successo?
+      description: Descrivi l'anomalia osservata.
+    validations:
+      required: true

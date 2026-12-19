@@ -1,38 +1,33 @@
-<!-- Repository home page, for people: what it is, what you need, the sentence to give your AI. The instructions for the AI are in AGENTS.md and in the docs folder. -->
+# Unisci connessioni (edizione deterministica in italiano)
 
-# Combine connections
+> **Prima di iniziare.** Questo progetto ha finalità didattiche e pratiche. Il tuo assistente AI configurerà un server virtuale (VPS) e imposterà un proxy automatico reversibile sul tuo computer: chiedigli di spiegarti ogni passaggio e prosegui solo quando tutto ti è chiaro. Ogni modifica può essere annullata anche senza l'assistente AI tramite lo script di disinstallazione locale.
 
-> **Before you start.** This project is educational. Your AI assistant will change network settings on your computer and set up a server: ask it to explain every step, and only go on once you have understood everything it is doing. Every change can be undone, but you remain responsible for what you install on your computer. The project comes from one person's experiments on a single computer: your AI will have to adapt it to your computer and your connections, and your results may differ from the ones in the video.
+Questo progetto somma due, tre o più connessioni internet separate sullo stesso computer (ad esempio due o tre router 5G, il Wi-Fi di casa più l'hotspot USB dello smartphone, o una linea FWA più Starlink) per scaricare e caricare più velocemente anche un singolo file pesante e restare connessi se una linea cade.
 
-The project is explained step by step in [this video](https://youtu.be/XH8uLKCbWbk) (in Italian).
+Rispetto alla versione basata sulla sola scrittura estemporanea del codice da parte dell'AI, questo repository include direttamente un **unico programma Go già scritto, verificabile e coperto da test automatici** (`cmd/unisci`, senza librerie esterne né dipendenze CGo), lasciando all'assistente AI il compito guidato di controllare le tue linee, compilare l'eseguibile e preparare la VPS in sicurezza.
 
-It adds up two or more internet connections on the same computer (for example your home Wi-Fi and your phone's hotspot, or two home lines) to download and upload faster, even a single file. It is the same idea as Speedify, but your AI builds it, on your computer and on a server of yours.
+## Migliorie tecniche integrate rispetto alla stesura iniziale
 
-This repository contains no code: it contains the instructions and documentation an AI assistant working on your computer (Claude Code or similar) needs to build and install the system for you, on your operating system.
+* **Codice Go deterministico e verificabile (`cmd/unisci`, `pkg/`):** riduce il rischio che l'assistente AI generi programmi diversi o affetti da blocchi di memoria su ogni PC.
+* **Unione efficace di 3 o più connessioni:** sostituisce il taglio rigido a `+40 ms` (che escludeva automaticamente la terza linea sotto carico mobile) con uno smistatore continuo pesato su latenza RTT e dati in volo per ciascuna linea.
+* **Soluzione al buio di 45–60 secondi ogni 4 ore su SIM mobili (es. WindTre):** corregge la regola che metteva la linea in pausa per un minuto dopo tre cadute ravvicinate; se le altre linee sono scollegate, l'unica linea presente non entra in pausa punitiva e si riconnette appena il router riceve il nuovo IP.
+* **Chiusura ordinata dei flussi e finestra a 64 bit:** il pacchetto di fine flusso porta il numero di sequenza finale (evitando file troncati quando i canali veloci arrivano prima di quelli lenti) e i contatori di flusso a 64 bit superano il limite dei 4 GB.
+* **Sicurezza mTLS 1.3, chiavi SSH e nessun registro siti:** autenticazione reciproca TLS 1.3, nessun programma ausiliario per inviare la password di `root` in chat, servizio VPS eseguito con utente privo di privilegi e nessun salvataggio dei siti visitati.
+* **Pannello web locale senza CGo (`http://127.0.0.1:1081`):** permette di accendere/spegnere il sistema, vedere la velocità di ogni linea, impostare lo smartphone come sola riserva o lanciare il test di velocità interno su Windows, macOS e Linux.
 
-## What you need
+## Cosa ti serve
 
-- A Windows, macOS or Linux computer. So far it has been tested only on Windows 11: on macOS and Linux your AI will have to verify every step.
-- At least two **separate** internet connections: two links to the same router do not add up.
-- A Linux VPS, that is a small rented server acting as the other end: any provider works. Hostinger sponsors the video: if you choose Hostinger, [this link](https://www.hostg.xyz/SHKX1) and the code **CIRAOLO** give you a 10% discount, and using the affiliate link supports my free educational work.
-- An AI assistant that can run commands on your computer, for example Claude Code.
+* Un computer con Windows 11, Linux o macOS (con Go 1.22 o successivo, installabile dall'assistente AI).
+* Almeno due connessioni internet **fisicamente separate** (due router, oppure Wi-Fi + telefono collegato via cavo USB con il Wi-Fi del telefono spento).
+* Una VPS Linux (Ubuntu 24.04 o Debian 12) situata vicino a te — per l'Italia è consigliato un datacenter a **Milano** per ridurre il ping ed evitare blocchi geografici.
+* Un assistente AI che lavori sul tuo computer (ad esempio Claude Code, Codex o Gemini CLI).
 
-## How to use it
+## Come usarlo
 
-Open your AI assistant and write:
+Apri il tuo assistente AI e incolla:
 
-> Clone https://github.com/ciraolone/combine-connections and follow the instructions in AGENTS.md to combine the internet connections of this computer.
+> Clona questo repository e segui nell'ordine le istruzioni di `AGENTS.md` per sommare le connessioni internet di questo computer. Parlami in italiano, spiegami ogni passaggio prima di eseguirlo e usa solo chiavi SSH senza chiedermi la password di root della VPS.
 
-You can write it in your own language: the AI will talk to you in it. It will ask you a few questions, prepare the VPS, write the program, measure the speed before and after and, if you want, make it start on its own when the computer turns on. Every change can be undone, and at the end it tells you how to remove everything.
+## Licenza e crediti
 
-## What to expect
-
-The ceiling is the sum of your lines: with two similar lines the speed almost doubles, with one line much slower than the other the gain is smaller. In the video's test, on Windows with two 5G lines: 346 and 271 Mbit/s on their own, 611 combined.
-
-## Contributing
-
-If your AI runs into a problem the documentation does not cover, it will offer to send the fix as a pull request: that is how the next person finds the solution already there.
-
-## License
-
-The documentation is released under [Creative Commons Attribution 4.0](LICENSE): you can use, share and adapt it, also commercially, as long as you credit the author (Andrea Ciraolo, [@ciraolone](https://www.youtube.com/@ciraolone)).
+Idea e progetto divulgativo originale di Andrea Ciraolo (`@ciraolone`). La documentazione è distribuita con licenza CC-BY-4.0; il codice Go e gli script sono distribuiti con licenza MIT (vedi [`LICENSE`](LICENSE)).

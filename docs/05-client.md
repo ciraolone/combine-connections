@@ -1,53 +1,28 @@
-<!-- The client on the computer: settings, safe system proxy, commands to offer, what must happen when it closes. Points to the operating system page for the details. -->
+<!-- Configurazione del programma sul computer, proxy PAC sicuro, pannello web locale e disinstallazione autonoma. -->
 
-# The program on the computer
+# Il programma sul computer
 
-## Settings
+## File di configurazione (`config.json`)
 
-A JSON file next to the program with: VPS address and port, key, certificate fingerprint, the list of lines by **adapter name** (for example `["Ethernet", "Wi-Fi"]`), links per line (16), local proxy address (127.0.0.1:1080), whether to turn on the system proxy, the list of direct sites.
+Un file JSON accanto all'eseguibile (senza carattere BOM iniziale) con: indirizzo e porta della VPS (`IP:8443`), percorsi dei certificati mTLS (`certs/ca.crt`, `client.crt`, `client.key`), elenco delle linee per **nome della scheda** (`"Ethernet"`, `"Wi-Fi"`) con modalità (`"attiva"` oppure `"riserva"`) ed eventuale limite dati in MB, numero di canali per linea (`16`), indirizzo del proxy locale (`127.0.0.1:1080`), indirizzo del pannello di controllo locale (`127.0.0.1:1081`) ed elenco `siti_diretti`.
 
-Each line's adapter is looked up **at every new link**: this way an adapter that is unplugged and plugged back in, or that gets a new address, is found again on its own.
+Ogni scheda viene cercata per nome ad ogni apertura di canale: se stacchi e riattacchi il telefono USB o il router rinnova l'IP locale, il programma la ritrova da solo.
 
-## Safe system proxy
+## Proxy di sistema sicuro tramite file PAC
 
-- On start the program saves the current proxy settings in a file next to itself, then sets the system proxy to the address of its PAC file (`http://127.0.0.1:1080/proxy.pac`).
-- On a normal exit (Ctrl+C, closing, service stop) it puts the saved settings back and deletes the file.
-- On start, if the saved settings file still exists (the last exit was abrupt), it puts them back **before** anything else.
-- If the program dies without restoring anything, the PAC does not answer and the system goes direct: the computer is not left without internet. Test it for real: kill the program and check that web pages still open.
-- Only the traffic of apps that use the system proxy goes through the program: browsers, downloads, most apps. Video calls and video games go direct on their own, because they use UDP or ignore the proxy: tell the user.
+- All'avvio il client salva le impostazioni proxy esistenti in `stato-proxy-precedente.json` e imposta l'URL di configurazione automatica su `http://127.0.0.1:1080/proxy.pac?t=<timestamp_avvio>` (il parametro `t` impedisce a Windows di tenere in cache una vecchia mancata risposta).
+- Alla chiusura normale (`Ctrl+C`, arresto dal pannello o fine sessione) ripristina i valori precedenti ed elimina il file di salvataggio.
+- Se il programma viene terminato forzatamente, il file PAC smette di rispondere e il sistema operativo passa alla navigazione diretta (`DIRECT`), evitando di lasciare il computer isolato.
 
-## Direct sites
+## Pannello di controllo locale (`http://127.0.0.1:1081`)
 
-A site that refuses or distrusts the VPS address (a data center address) must go direct. The settings contain a list of "direct" domains, empty at first; the PAC file answers `DIRECT` for those domains and their subdomains (`dnsDomainIs`). Explain to the user how to add one: edit the list and restart the program, or a dedicated command.
+Al posto di librerie grafiche esterne che richiedono CGo, il client espone solo in locale (`127.0.0.1:1081`) una pagina web leggera in italiano che funziona in modo uniforme su Windows, macOS e Linux:
+- Mostra stato, ping RTT e megabyte consumati su ciascuna linea.
+- Permette di mettere in pausa o riattivare l'unione delle linee con un clic.
+- Permette di scegliere per ciascuna linea la modalità `attiva`, `riserva` (ideale per l'hotspot del telefono) o `spenta`.
 
-## Tray icon (optional)
+## Disinstallazione autonoma e ripristino a 60 secondi
 
-If the user wants it, the client shows an icon in the notification area (Windows), in the menu bar (macOS) or in the system tray (Linux desktops that have one). In Go the `fyne.io/systray` library covers all three.
-
-- The icon tells at a glance whether the system is on, off or in trouble (for example a line down), with a different color for each state.
-- Hovering shows the speed of each line; the menu lists the lines with their state and offers **On / Off**. Off stops the tunnel and puts the system proxy back as it was; On restarts it.
-- The menu has a **line selector**: one check box per line. With two or more lines checked, they are combined through the VPS. With **a single line** checked, traffic goes **direct** on that line, without the VPS: websites and speed tests see the real provider of that line, and no VPS traffic is used. Lines that are not connected at the moment are shown but ignored. The choice is saved in the settings and kept at the next start. The same choice must also be available as a command, for users without the icon.
-- The menu also opens the log and closes the program (with the same clean exit as Ctrl+C).
-- The icon must never be the only way to stop the program: the command to remove autostart keeps working even without it.
-- On Linux some desktops (GNOME without extensions) hide tray icons: tell the user, and fall back to the start and stop commands.
-
-## Uninstall that does not need the AI
-
-Before turning anything on (system proxy, autostart), the user must already have a way to remove everything that works **without the AI**: the AI may not be there when something goes wrong.
-
-- While you work, write every change into an **undo list file** next to the program (what was changed, the value before, how to restore it): files and folders created, system proxy, autostart, Windows or network settings changed (for example `fMinimizeConnections`, IPv6), and on the VPS the service, the program, its folder, the firewall rule, the added SSH key.
-- Provide an **uninstall script** next to the program that reads that file and undoes everything, on the computer and, through the project's SSH key, on the VPS. On Windows a `.cmd` file the user can double-click (asking for administrator rights by itself when needed); on macOS and Linux a script that can be run from the file manager or a terminal. It must not depend on the program running, on the AI, or on anything to download.
-- **Test it before going live**: once the program works, run the uninstall, check that the computer and the VPS are back to their initial state (settings, proxy, services), then install again and only then turn on the system proxy and autostart. Tell the user where the uninstall script is and what it does.
-
-## Commands to offer
-
-- start the client and the server;
-- install and remove **autostart** (removal stops the program and puts the system proxy back as it was; be careful not to kill yourself when stopping the processes with the same name);
-- generate a new key;
-- **diagnostic**: for each line it opens a connection bound to the adapter, as the real links do, and prints the public exit address.
-
-## Per-system details
-
-- Windows: systems/windows.md
-- macOS: systems/macos.md
-- Linux: systems/linux.md
+Prima di attivare il proxy di sistema o l'avvio automatico:
+1. Registra ogni modifica effettuata in `lista-annullamento.json` e prepara `scripts/disinstalla.cmd` (su Windows) o `scripts/disinstalla.sh` (su macOS e Linux), funzionanti con un doppio clic **senza bisogno dell'AI**.
+2. Collauda il ripristino automatico a 60 secondi (`scripts/ripristino-emergenza.ps1` o `.sh`) quando attivi per la prima volta il proxy di sistema, disarmandolo solo dopo aver verificato che una pagina web esterna si apre regolarmente.

@@ -1,0 +1,12 @@
+certs/
+dist/
+config.json
+server.json
+stato-proxy-precedente.json
+lista-annullamento.json
+*.exe
+*.key
+*.crt
+*.pem
+*.log
+unisci

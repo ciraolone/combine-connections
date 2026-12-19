@@ -1,0 +1,35 @@
+{
+  "indirizzo_vps": "203.0.113.10:8443",
+  "proxy_locale": "127.0.0.1:1080",
+  "pannello_locale": "127.0.0.1:1081",
+  "canali_per_linea": 16,
+  "percorso_ca": "./certs/ca.crt",
+  "percorso_cert": "./certs/client.crt",
+  "percorso_chiave": "./certs/client.key",
+  "siti_diretti": [
+    ".ikea.com",
+    ".poste.it",
+    ".intesa.it",
+    ".unicredit.it"
+  ],
+  "linee": [
+    {
+      "nome_scheda": "Ethernet",
+      "modalita": "attiva",
+      "max_mbps": 340,
+      "limite_mb": 0
+    },
+    {
+      "nome_scheda": "Ethernet 2",
+      "modalita": "attiva",
+      "max_mbps": 260,
+      "limite_mb": 0
+    },
+    {
+      "nome_scheda": "Wi-Fi",
+      "modalita": "riserva",
+      "max_mbps": 150,
+      "limite_mb": 50000
+    }
+  ]
+}

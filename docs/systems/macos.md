@@ -1,11 +1,10 @@
-<!-- macOS details: binding a link to an adapter, system proxy, autostart. Not yet tested on a real Mac: verify every step. -->
+<!-- Dettagli specifici per macOS: ordine byte IP_BOUND_IF, networksetup PAC e LaunchAgent. -->
 
 # macOS
 
-This page has not been tested on a Mac yet: verify every step and tell the user.
+Verifica ogni passaggio insieme all'utente controllando l'uscita effettiva con `./unisci diagnostica`.
 
-- **Adapter names:** `en0`, `en1`… (`networksetup -listallhardwareports` tells which is Wi-Fi and which is the cable or the phone).
-- **Binding a link to the adapter:** the socket option `IP_BOUND_IF` (level IPPROTO_IP, value 25) with the adapter index, plus binding to the IPv4 address.
-- **System proxy:** with `networksetup`, for each active network service (`-listallnetworkservices`; those with an asterisk are disabled): read `-getautoproxyurl`, set `-setautoproxyurl <service> <PAC address>`, and on restore put back the previous address and state (`-setautoproxystate on|off`).
-- **Autostart:** a user LaunchAgent in `~/Library/LaunchAgents` with `RunAtLoad` and `KeepAlive`, loaded with `launchctl`.
-- **Permissions:** on first run macOS may block an unsigned program; the user unblocks it from System Settings → Privacy & Security.
+- **Nomi delle schede:** `en0`, `en1`, `en2`… (`networksetup -listallhardwareports` mostra quale porta corrisponde al Wi-Fi, all'adattatore Ethernet o all'iPhone/Android via USB).
+- **Vincolo del canale alla scheda (`pkg/vincolo/bind_darwin.go`):** usa l'opzione socket `IP_BOUND_IF` (`IPPROTO_IP = 0`, valore `25`) passando l'indice numerico della scheda (`ifi.Index`) nell'**ordine di byte nativo del processore** (a differenza di Windows che richiede il big-endian), abbinato all'indirizzo IPv4 locale della scheda.
+- **Proxy di sistema:** tramite `networksetup`, per ciascun servizio di rete attivo (`networksetup -listallnetworkservices`, ignorando le voci con asterisco): salva lo stato precedente di `-getautoproxyurl <servizio>`, imposta `-setautoproxyurl <servizio> "http://127.0.0.1:1080/proxy.pac?t=<avvio>"` e `-setautoproxystate <servizio> on`. Nota che Safari, Chrome e le app di sistema seguono il file PAC, mentre i comandi da terminale come `curl` richiedono `-x http://127.0.0.1:1080` o `--socks5-hostname 127.0.0.1:1080`.
+- **Avvio automatico:** file `.plist` in `~/Library/LaunchAgents/it.unisci.client.plist` con `RunAtLoad` e `KeepAlive`, caricato tramite `launchctl`.

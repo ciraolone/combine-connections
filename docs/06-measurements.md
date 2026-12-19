@@ -1,29 +1,20 @@
-<!-- How to measure honestly the speed of the lines on their own and combined, with which tools and which results to expect. -->
+<!-- Come misurare in modo onesto e confrontabile la velocità delle linee singole e unite. -->
 
-# Measurements
+# Misurazioni
 
-The goal is to show the user comparable numbers before and after. Wrong measurements are the first source of wrong conclusions: always compare **the same tool against the same server**.
+Per trarre conclusioni corrette occorre confrontare **lo stesso strumento contro lo stesso server**, eseguendo le prove una subito dopo l'altra (le reti mobili 5G variano sensibilmente nel giro di pochi minuti). Avvisa l'utente del consumo dati prima di iniziare se usa una SIM a consumo.
 
-## Before: each line on its own
+## 1. Prima: ogni linea da sola
 
-- Ookla's command-line Speedtest (free, a single file to download into the program folder), bound to one line at a time with `--ip=<adapter address>` (or `--interface`), against **a fixed server close to the VPS** (`-s <id>`; IDs can be found with `https://www.speedtest.net/api/js/servers?engine=js&search=<city>`). Different servers give numbers that cannot be compared.
-- If the command fails with "Cannot open socket", it is almost always IPv6: see 04-connections.md.
-- Write down download, upload and ping under load for each line.
+- Usa Speedtest a riga di comando di Ookla vincolato a una scheda alla volta (`speedtest --ip=<indirizzo_IPv4_scheda> -s <id_server>`) scegliendo un server italiano fisso vicino alla VPS (ad esempio Milano), oppure metti in modalità `attiva` una sola linea dal pannello `http://127.0.0.1:1081` spegnendo il tunnel.
+- Annota download, upload e ping sotto carico per ciascuna linea.
 
-## After: combined lines
+## 2. Dopo: linee unite
 
-- Speedtest in the browser (it goes through the system proxy) against **the same server**: on speedtest.net the address `https://www.speedtest.net/server/<id>` pins the server. The command-line Speedtest does not use the proxy and cannot measure the combined lines.
-- While it runs, watch the program's per-line statistics: both lines must be working.
-- Use sustained transfers (at least 20-30 seconds) from test servers that tolerate repeated requests, and read the steady-state speed: see the Measurements section of 07-pitfalls.md. A built-in speed test (the server sends generated data) is the cleanest way to measure the tunnel itself.
-- A steadier backup test: several parallel downloads with curl through the proxy (`--socks5-hostname 127.0.0.1:1080`) and the same downloads bound to one line at a time. Even **a single download** must be faster than the best line on its own: it is the most convincing result to show.
+- Apri nel browser lo stesso identico server (`https://www.speedtest.net/server/<id>`) con tutte le linee in modalità `attiva` (lo Speedtest da riga di comando ignora il proxy di sistema, quindi la prova combinata va eseguita dal browser oppure con `curl --socks5-hostname 127.0.0.1:1080` su trasferimenti sostenuti di almeno 20–30 secondi, ad esempio da archivi di test OVH).
+- Osserva durante il test nel pannello `http://127.0.0.1:1081` che i megabyte avanzino su tutte le linee attive.
 
-## What to expect
+## Come leggere i numeri
 
-- The ceiling is the **sum of the lines**: double the speed of one line only shows up if the two lines are equal. In the reference tests: download at 99% of the sum, upload at 96%.
-- Idle ping goes up slightly (the trip goes through the VPS). Ping under load must stay comparable to that of the lines on their own; if it goes above one second, the queues are too long (07-pitfalls.md).
-- Mobile lines change a lot within minutes: measure the lines alone and combined one right after the other, and repeat if the numbers look odd.
-- Warn the user about data usage if a line has a cap.
-
-## Reading the results
-
-Below 85% of the sum, something needs fixing. The most useful check: measure **one line at a time inside the tunnel** (program started with a single line) and compare it with the same line direct. If a single line in the tunnel already delivers much less than direct, the problem is not the sum but the path: congestion control, number of links, queues (07-pitfalls.md).
+- Il tetto teorico è la **somma delle linee**: se il risultato resta sensibilmente inferiore alla somma (su 2, 3 o più connessioni), prova **una linea alla volta dentro il tunnel** lasciando `attiva` solo quella scheda nel pannello locale. Se già una singola linea nel tunnel rende molto meno che diretta, controlla in `docs/07-pitfalls.md` che `bbr` sia attivo sui socket della VPS.
+- Se il ping sotto carico supera i 200–300 ms, imposta `max_mbps` in `config.json` leggermente sotto la velocità massima di ciascuna linea (~92%) per evitare l'accumulo nei buffer del router 5G.

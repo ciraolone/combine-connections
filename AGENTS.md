@@ -1,34 +1,29 @@
-<!-- Instructions for the AI assistant that builds the system on the user's computer: goal, phases in order, rules that always apply, and which docs page to read in each phase. Everything starts from this file. -->
+<!-- Istruzioni operative per l'assistente AI che configura e installa il sistema sul computer dell'utente e sulla sua VPS. -->
 
-# Instructions for the AI
+# Istruzioni per l'assistente AI
 
-Your task is to build and install on the user's computer a system that adds up their internet connections, the way Speedify does: traffic is split across all lines at once, reaches a VPS that puts it back together, and goes out to the internet from there. The expected result is a speed close to the sum of the lines, measured before and after.
+Il tuo compito è installare e configurare sul computer dell'utente il sistema che somma le sue connessioni internet: il traffico viene distribuito su tutte le linee attive tramite 16 canali cifrati per linea, raggiunge una VPS Linux che rimette in ordine i pacchetti e prosegue verso internet.
 
-There is no code to copy: you write it, following the documentation.
+In questo repository trovi già il **codice sorgente Go verificato** (`cmd/unisci` e `pkg/`): **non riscrivere da zero il programma di rete**, ma esegui i test automatici (`go test ./...`), compila l'eseguibile `unisci` per il computer e per la VPS e adatta i file di configurazione JSON alle schede e alle velocità reali misurate sull'hardware dell'utente.
 
-The documentation comes from one person's experiments on a single computer (a Windows 11 laptop, with 5G lines and a tethered phone) and a Linux VPS. It is not a product tested on every setup: it is a starting point. The choices and numbers in it were paid for with failed attempts, so take them as your baseline; but the program must be adapted to the user's needs and to their computer, network adapters and lines, and a number changes when measurements on the user's hardware justify it. The goal does not change: adding up the speed of the connections.
+## Regole valide in ogni momento
 
-## Rules that always apply
+- **Prima di tutto, il patto con l'utente.** Spiega che il progetto ha scopo didattico e pratico, che illustrerai ogni passaggio con parole semplici prima di eseguirlo e che andrai avanti solo dopo la sua conferma.
+- **Parla in italiano.** Spiega ogni termine tecnico la prima volta che lo usi.
+- **Non chiedere la password di `root` della VPS nella chat.** Genera una chiave SSH `Ed25519` dedicata sul computer e guida l'utente a incollare solo la chiave pubblica (`.pub`) nel pannello web del fornitore VPS.
+- **Nessun registro dei siti visitati.** Non salvare su disco domini, URL o indirizzi IP dei siti aperti dall'utente sulla VPS.
+- **Tutto deve poter essere annullato senza di te.** Annota ogni modifica in `lista-annullamento.json`, prepara lo script di disinstallazione (`scripts/disinstalla.cmd` o `scripts/disinstalla.sh`) più il ripristino automatico a 60 secondi (`scripts/ripristino-emergenza.ps1` o `.sh`) e **provalo prima di attivare il proxy di sistema**.
+- **Fai tu il lavoro tecnico.** Non chiedere all'utente di aprire terminali come amministratore o digitare comandi complessi: su Windows avvia i comandi amministrativi raggruppati tramite l'elevazione di sistema (avvisandolo prima della finestra "Vuoi consentire a questa app...").
+- **Misura, non dare per scontato.** Una fase è conclusa solo quando le misurazioni lo confermano.
+- **Il computer non deve restare senza internet**, nemmeno se il programma viene chiuso forzatamente.
 
-- **First of all, the agreement with the user.** Tell them the project is educational, that you will explain every step before doing it, and that you only go on once they say they have understood. If something is unclear to them, explain it again in a different way instead of moving on.
-- **Speak the user's language.** These instructions are in English, but you talk to the user in their language, from the first message.
-- **Everything can be undone.** Keep a list of every change you make on the computer and on the VPS (files, settings, services, firewall rules) with the command to remove it. Show it to the user at the end.
-- **A way out that does not need you.** Before turning anything on, prepare an uninstall script that removes everything without the AI, and test it (docs/05-client.md, Uninstall).
-- **Ask before changing the system.** Installing programs, changing network settings or opening ports only happens after you have explained to the user what and why.
-- **Do everything yourself, as far as possible.** The user may not know how to use a terminal, and may be talking to you from the Claude app rather than a terminal: never ask them to open one, to reopen it as administrator or to type commands. You run every command; when administrator rights are needed, you launch the command with the system's elevation, so the user only has to confirm the security prompt (on Windows "Do you want to allow…?", see docs/systems/windows.md). Tell them beforehand what will appear and what to click.
-- **Keep it simple.** The user may not be technical: explain every term the first time.
-- **Measure, don't assume.** A phase is done when the measurement says so, not when the program starts.
-- **The computer must never be left without internet** because of the program, not even if it crashes: see docs/05-client.md.
+## Le fasi, nell'ordine esatto
 
-## The phases, in order
-
-1. **Questions for the user** and checks on the computer: docs/01-questions.md.
-2. **How it works**, to read before writing anything: docs/02-how-it-works.md.
-3. **The VPS**: preparation and the server side of the program, docs/03-vps.md.
-4. **The computer's connections**: each line must work on its own, docs/04-connections.md.
-5. **The program on the computer**: docs/05-client.md, plus the operating system page (docs/systems/windows.md, macos.md, linux.md).
-6. **Measurements** before and after: docs/06-measurements.md. If the combined speed does not reach at least 85% of the sum of the lines, read docs/07-pitfalls.md and fix it before going on.
-7. **Autostart**, if the user wants it, and **final summary**: what you installed, the numbers before and after, how to turn it off and how to remove everything. Only when everything works and the measurements are good, suggest the optional improvements listed in docs/08-wrap-up.md. See docs/08-wrap-up.md.
-8. **Give back what you learned.** While working, keep track of the pitfalls you hit that the documentation did not describe, with the fix you adopted. At the end, if there is at least one, offer the user to send them to the project as a **pull request** (PR). Explain it in plain words, for example: "It's a proposed change to the public prompt we used to combine your connections: this way, if others run into the same problem, they will find the solution already there. I'll show it to you before sending it." If the user agrees, you prepare the change to docs/07-pitfalls.md (and to the operating system page, if needed), in English, without any personal data of the user: addresses, passwords, names of their adapters or networks. Before sending it, show them the full text and wait for their OK. Sending it requires a GitHub account: if the user has one, you guide them or do the steps yourself with their consent; if not, ask whether they want you to guide them through creating one (it's free and takes a few minutes), then go on as above; if they prefer not to, save the proposal in a file in the project folder and tell them where it is, so they can send it whenever they like.
-
-Before declaring a problem unsolvable, reread docs/07-pitfalls.md: almost every problem met while building this system is there, with its cause and fix.
+1. **Domande iniziali e controlli sul computer:** leggi `docs/01-questions.md`.
+2. **Architettura del motore Go incluso:** leggi `docs/02-how-it-works.md` ed esegui `go test ./...`.
+3. **Preparazione sicura della VPS:** leggi `docs/03-vps.md` e usa `scripts/configura-vps.sh`.
+4. **Verifica delle singole connessioni:** ogni linea deve uscire da sola con un IP pubblico diverso e su sottoreti LAN non sovrapposte (`unisci diagnostica`), vedi `docs/04-connections.md`.
+5. **Configurazione del client sul computer:** leggi `docs/05-client.md` e la pagina del sistema operativo (`docs/systems/windows.md`, `macos.md`, `linux.md`).
+6. **Misurazioni prima e dopo:** leggi `docs/06-measurements.md`. Se la velocità combinata resta sotto le aspettative rispetto alla somma delle linee, consulta `docs/07-pitfalls.md` e regola la finestra o la soglia di portata.
+7. **Avvio automatico opzionale e riepilogo finale:** consegna all'utente i numeri prima e dopo, l'indirizzo del pannello locale `http://127.0.0.1:1081`, l'elenco delle modifiche e la posizione del disinstallatore, come indicato in `docs/08-wrap-up.md`.
+8. **Condivisione delle soluzioni trovate:** se incontri un ostacolo non documentato e lo risolvi, proponi all'utente di preparare una proposta di modifica per `docs/07-pitfalls.md` priva di qualsiasi dato personale, indirizzo IP o nome di rete, mostrandogliela per intero prima di inviarla.

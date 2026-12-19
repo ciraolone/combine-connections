@@ -1,23 +1,16 @@
-<!-- What to leave the user at the end: summary, how to turn it off, how to remove everything, keeping secrets safe. -->
+<!-- Cosa consegnare all'utente a lavoro finito e funzioni già pronte da attivare a scelta. -->
 
-# Final summary and undo
+# Riepilogo finale e funzioni aggiuntive
 
-At the end give the user, in plain words:
+Al termine della configurazione consegna all'utente, con parole semplici:
 
-- **The numbers**: each line on its own and the combined lines, download, upload and ping under load, against the same server.
-- **How to turn it on and off**, and whether it starts on its own at boot.
-- **The list of everything you changed**, on the computer and on the VPS, with the command to remove it: program and settings, autostart, system proxy, Windows or network settings changed for the measurements (Wi-Fi with cable, IPv6), service and firewall port on the VPS, added SSH key.
-- **The secrets**: the shared key is in the computer's and the VPS's settings; whoever knows it can use the VPS as a way out. It must not be shared. If the root password went through the chat, suggest changing it.
-- **The limit to remember**: with combined lines you go out with the VPS address; a site that causes trouble is added to the direct sites (05-client.md).
+- **I numeri ottenuti:** velocità di download, upload e ping sotto carico di ciascuna linea da sola e delle linee unite, misurati sullo stesso server.
+- **Come controllarlo:** l'indirizzo del pannello locale `http://127.0.0.1:1081` per accendere/spegnere o cambiare modalità alle linee, e se l'avvio automatico all'accensione è attivo.
+- **L'elenco completo delle modifiche (`lista-annullamento.json`):** file creati sul computer, proxy PAC, eventuale impostazione `fMinimizeConnections`, servizio `unisci-server`, utente `unisci`, porta `8443` e chiave SSH sulla VPS.
+- **Come rimuovere tutto senza l'AI:** la posizione precisa di `disinstalla.cmd` (o `disinstalla.sh`), già provato prima dell'attivazione definitiva.
+- **Promemoria sui siti diretti:** uscendo con l'indirizzo IP della VPS, se un sito (es. un negozio online come IKEA o la banca) mostra blocchi anomali basta aggiungerlo a `siti_diretti` in `config.json`.
 
-To remove everything: the uninstall script next to the program (05-client.md), already tested before going live. Tell the user where it is and that it works without you.
+## Funzioni già integrate nel motore Go configurabili su richiesta
 
-## Improvements to suggest at the end
-
-Only when everything works and the measurements are good, offer the user these improvements, one line each, and build the ones they choose. Do not build them earlier: each one adds code that can break what already works.
-
-1. **Phone as backup only.** The phone line stays idle and takes over only if the main line goes down: uninterrupted internet without spending the phone's data when it isn't needed. One click (or command) switches to "combined" when speed is needed.
-2. **Data cap on the phone line.** After a set amount per day or month, the phone line leaves the combination on its own. Pairs well with the backup mode for limited plans.
-3. **One-click speed test.** A built-in test in which the server sends generated data, so it does not depend on other people's test servers; in the tray menu if there is one.
-4. **Notifications** when a line goes down or comes back.
-5. **A small local web page with charts** of each line's speed and state over time.
+1. **Telefono solo come riserva (`"modalita": "riserva"`):** la linea dello smartphone resta in attesa e subentra automaticamente se cadono le linee principali; dal pannello `http://127.0.0.1:1081` si passa ad `"attiva"` con un clic quando serve la somma della velocità.
+2. **Tetto massimo di megabyte sulla linea mobile (`"limite_mb"`):** raggiunta la soglia impostata in `config.json`, quella linea smette automaticamente di inviare dati per proteggere il piano tariffario.

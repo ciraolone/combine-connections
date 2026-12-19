@@ -1,20 +1,18 @@
-<!-- How to prepare and check the computer's connections before combining them: one line per adapter, each working on its own, and the system settings that get in the way. -->
+<!-- Come preparare e controllare le singole connessioni del computer prima di unirle. -->
 
-# The computer's connections
+# Le connessioni del computer
 
-Before combining the lines, each one must reach the internet **on its own** through its adapter. If this does not work, the program will look like it works but will carry everything over one line.
+Prima di unire le linee, ciascuna deve raggiungere internet **da sola** attraverso la propria scheda di rete.
 
-## Checks
+## Controlli preliminari con `unisci diagnostica`
 
-- Each adapter has an IPv4 address and its own route to the internet (gateway).
-- Going out through each adapter reaches the internet, with that line's public address. On Linux and macOS, curl bound to the adapter (`--interface <name>`) is enough. On Windows, curl `--interface <address>` is not reliable: it only binds the source address, Windows may route through another adapter, and the request fails or leaves from the wrong line. The right check uses the same binding as the program (see systems/windows.md): give the program a **diagnostic** command that, for each line, opens a connection bound to the adapter and prints the public exit address. It is also useful later, when something goes wrong.
-- To read the public address use a service that tolerates repeated requests, for example `https://api.ipify.org` or `https://www.cloudflare.com/cdn-cgi/trace`: ifconfig.co rate-limits close requests and stops answering.
-- The lines must be **physically separate** (different routers, different SIM cards), not necessarily from different providers: two SIMs from the same provider, or home Wi-Fi and a phone from the same provider, still add up. The sign that two adapters are the same line is an **identical public exit address**, as happens with Wi-Fi and cable connected to the same router. Two different addresses are enough: no need to check the provider.
+Esegui `./unisci diagnostica`: il comando usa lo stesso vincolo hardware dei canali reali (`IP_UNICAST_IF` su Windows, `SO_BINDTODEVICE` su Linux, `IP_BOUND_IF` su macOS) forzando `tcp4` verso `https://api.ipify.org` e verifica due condizioni critiche:
 
-## Things that get in the way
+1. **Indirizzi IP pubblici tutti diversi:** se due schede restituiscono lo stesso IP pubblico, stanno passando dallo stesso router (ad esempio cavo + Wi-Fi sullo stesso modem, oppure smartphone in tethering USB con il Wi-Fi del telefono ancora acceso).
+2. **Nessuna sottorete locale duplicata:** chi acquista due router 5G identici (es. due TP-Link Deco) si ritrova spesso con entrambi i router configurati sulla stessa rete locale (`192.168.68.1` o `192.168.1.1`). `unisci diagnostica` controlla se due schede hanno sottoreti IPv4 sovrapposte e avvisa di spostare la LAN del secondo router su `192.168.2.1` (e l'eventuale terzo su `192.168.3.1`).
 
-- **Windows turns off Wi-Fi when a cable is connected.** The Wi-Fi adapter stays "connected" but Windows lets no traffic through (sends bound to its address fail with "General failure", and `Get-NetIPInterface` shows it Disconnected). It is fixed with the policy `fMinimizeConnections = 0` (DWORD) in `HKLM:\SOFTWARE\Policies\Microsoft\Windows\WcmSvc\GroupPolicy`, then restarting the WcmSvc service. Note it for the undo list.
-- **IPv6.** If a line gets an IPv6 address, many programs leave from there over IPv6, bypassing the adapter choice; some measurements become wrong too (the command-line Speedtest bound to an IPv4 address fails with "Cannot open socket", or measures another line). The program works over IPv4: to measure the lines one by one, it is best to turn IPv6 off on the adapters involved during the measurements, asking the user and noting how to turn it back on.
-- **Phone connected to the home Wi-Fi.** A phone in USB tethering shares the connection it is using at that moment: if it is connected to the same home Wi-Fi as the computer, the "second line" is the home line again, and the two lines share one cap (each one drops to half when combined). Turn off Wi-Fi on the phone so it uses mobile data, and check again.
-- **Checking from the server side.** The surest check that the lines are separate is on the VPS: the server logs the public address each link comes from, and the links of different lines must come from different addresses.
-- **Phone in USB tethering:** on Android it appears as a network adapter as soon as USB tethering is turned on; on iPhone the computer needs Apple's drivers (on Windows they come with the Apple Devices app or iTunes). Keep the phone unlocked or at least awake and charging: some phones stop tethering in standby.
+## Ostacoli del sistema e soluzioni pulite
+
+- **Windows spegne il Wi-Fi quando colleghi un cavo Ethernet.** La scheda Wi-Fi sembra connessa ma blocca i pacchetti con errore generale. Si risolve impostando `fMinimizeConnections = 0` (DWORD) in `HKLM:\SOFTWARE\Policies\Microsoft\Windows\WcmSvc\GroupPolicy` e riavviando il servizio `WcmSvc` (annotandolo in `lista-annullamento.json`).
+- **IPv6 senza spegnere le schede dell'utente.** A differenza della vecchia procedura, **non occorre disattivare IPv6 sulle schede di rete di Windows** (operazione che causava brevi cadute di rete e poteva disturbare dispositivi locali se non ripristinata): sia `unisci diagnostica` sia il tunnel lavorano esplicitamente in `tcp4`, e per i test singola linea con Speedtest CLI basta passare `--ip=<IPv4_scheda>`.
+- **Smartphone in tethering USB:** spegni il Wi-Fi sullo smartphone affinché usi i dati mobili 5G/4G e tienilo collegato in carica con blocco schermo disattivato durante i test lunghi; su iPhone per Windows assicurati che siano presenti i driver Apple (app Dispositivi Apple).

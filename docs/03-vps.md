@@ -1,27 +1,24 @@
-<!-- How to prepare the VPS: access, server program, key and certificate, firewall, system service, checks. -->
+<!-- Come preparare e mettere in sicurezza la VPS Linux senza esporre password di root in chat. -->
 
-# The VPS
+# La VPS
 
-## Requirements
+## Requisiti
 
-- **Tested provider:** the system was built and measured on Hostinger VPS (KVM plan with 2 vCPU and 8 GB RAM, Frankfurt data center), where it reached 611 Mbit/s combined: on that kind of VPS the server is not a bottleneck. Other providers work too, but have not been tested. If the combined speed stops below the sum, check that the lines are really separate (04-connections.md) before blaming the VPS.
+- **Posizione geografica consigliata:** scegli un datacenter il più vicino possibile all'utente. Dall'Italia conviene scegliere **Milano** (vicino al punto di interscambio MIX) per risparmiare tipicamente 15–25 ms di latenza rispetto a Francoforte ed evitare problemi con siti che richiedono un indirizzo IP italiano; qualsiasi fornitore affidabile con piano KVM da almeno 1–2 vCPU, 2+ GB di RAM e porta da 1 Gbit/s è adatto.
+- Distribuzione Linux recente (Ubuntu 24.04 o Debian 12) con modulo kernel `tcp_bbr` disponibile.
+- Traffico mensile adeguato (ricorda che ogni gigabyte scaricato entra nella VPS e riesce verso il PC).
 
-- Recent Linux (Ubuntu 24.04 or later, Debian 12 or later), root SSH access, a public IPv4 address.
-- The BBR kernel module (present in all recent Ubuntu and Debian kernels).
-- Plenty of bandwidth in both directions, at least the sum of the user's lines.
+## Passaggi operativi
 
-## Steps
+1. **Accesso tramite chiave SSH (nessuna password in chat).** Genera sul computer una chiave dedicata (`ssh-keygen -t ed25519 -f ~/.ssh/unisci_ed25519 -N ""`). Chiedi all'utente di incollare il contenuto di `unisci_ed25519.pub` nella sezione **Chiavi SSH** del pannello del fornitore VPS. **Non costruire programmi ausiliari per inviare la password di `root` dalla chat**: in questo modo la password principale non resta scritta nella cronologia dell'AI.
+2. **Rispetto degli altri servizi presenti.** Se la VPS ospita già altri siti o applicazioni, non riscrivere il firewall da zero e non alterare impostazioni globali invasive: `unisci server` attiva `BBR` e `TCP_NOTSENT_LOWAT` direttamente sui propri socket.
+3. **Generazione dei certificati mTLS 1.3.** Sul computer esegui:
+   `./unisci genera-certificati -ip-vps <IP_VPS> -cartella ./certs`
+4. **Compilazione e caricamento.** Compila l'eseguibile Linux (`GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ./dist/unisci ./cmd/unisci`), copia sulla VPS `unisci`, `certs/ca.crt`, `certs/server.crt`, `certs/server.key` e `scripts/configura-vps.sh`, quindi avvia `sudo bash configura-vps.sh`.
+5. **Servizio isolato non privilegiato.** Lo script crea l'utente di sistema `unisci` (senza privilegi di `root`), carica il modulo `tcp_bbr`, apre la sola porta TCP `8443` (annotando il comando per chiuderla), attiva gli aggiornamenti automatici di sicurezza (`unattended-upgrades`) e avvia il servizio `systemd` con `LimitNOFILE=1048576`.
 
-1. **Access.** Create an SSH key on the computer, dedicated to the project. The cleanest way to authorize it is for the user to paste it in the provider's panel (on Hostinger: the VPS panel, SSH keys section): this way the password never goes through the chat. If the user gives you the root password, use it only once to add the key to `/root/.ssh/authorized_keys`, then only the key; remind them that the password is now written in the chat history and that they should change it when the work is done. On Windows the SSH client does not accept a password from a program, only from the keyboard: for that one login you need a small helper (for example a Go program with the golang.org/x/crypto/ssh library).
-2. **Check what is already there.** A VPS hosting other services must not be turned upside down: do not change global kernel settings, do not rewrite the firewall from scratch. The program's network settings (BBR, TCP_NOTSENT_LOWAT) go on its sockets, not on the system.
-3. **Build the program** for Linux on the computer and copy it to the VPS (for example to `/usr/local/bin`).
-4. **Shared key:** 32 random bytes, written as 64 hex digits, in the server and client settings. It is a secret: whoever knows it can use the VPS as a way out to the internet.
-5. **Certificate:** the server creates it on first start in its settings folder and prints the SHA-256 fingerprint, to copy into the client settings. If the certificate is lost, the new fingerprint must be copied again.
-6. **Firewall:** TCP port 8443 must be open for incoming connections. If the VPS has an active firewall (ufw, nftables, or the firewall in the provider's panel), add only that rule and note how to remove it.
-7. **Service:** a systemd service with automatic restart and a high open-file limit (`LimitNOFILE=1048576`), started at boot.
+## Verifiche finali sulla VPS
 
-## Checks
-
-- The service is active and listening on 8443.
-- The links' sockets use BBR: `ss -tin sport = :8443` shows `bbr`.
-- From the VPS itself, downloading with several streams (for example 6 parallel curl downloads from a fast test server) gives much more than the sum of the user's lines: otherwise the VPS is the bottleneck.
+- `systemctl is-active unisci-server` risponde `active`.
+- `ss -tin sport = :8443` mostra `bbr` sui canali attivi.
+- Nei registri (`journalctl -u unisci-server`) non compare alcun nome di sito web visitato.
